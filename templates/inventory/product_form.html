@@ -3,21 +3,232 @@
 {% block title %}Add Product{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Add New Product</h3>
+<div class="row justify-content-center" style="padding: 40px 16px;">
+    <div class="col-md-6 col-lg-5">
+        <div class="product-card">
+
+            <!-- Card Header -->
+            <div class="product-card-header">
+                <span class="header-icon">🛒</span>
+                <div>
+                    <h3 class="header-title">Add New Product</h3>
+                    <p class="header-subtitle">Enter your inventory product details</p>
+                </div>
             </div>
-            <div class="card-body">
+
+            <!-- Card Body -->
+            <div class="product-card-body">
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary">Add Product</button>
-                    <a href="{% url 'inventory:list' %}" class="btn btn-secondary">Cancel</a>
+
+                    <div class="field-group">
+                        <label class="field-label">NAME</label>
+                        <input type="text" name="name" class="field-input" placeholder="">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">PRODUCT TYPE</label>
+                        <div class="select-wrapper">
+                            <select name="product_type" class="field-input field-select">
+                                <option value="">----------</option>
+                                {% for value, label in form.product_type.field.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <span class="select-arrow">&#8964;</span>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">DESCRIPTION</label>
+                        <textarea name="description" class="field-input field-textarea" rows="4"></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">PRICE</label>
+                        <input type="number" name="price" step="0.01" class="field-input" placeholder="">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">UNIT</label>
+                        <input type="text" name="unit" class="field-input" value="kg">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">STOCK QUANTITY</label>
+                        <input type="number" name="stock_quantity" class="field-input" value="0">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">REORDER LEVEL</label>
+                        <input type="number" name="reorder_level" class="field-input" value="10">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">IMAGE</label>
+                        <input type="file" name="image" class="field-input field-file">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">IMAGE URL</label>
+                        <input type="url" name="image_url" class="field-input" placeholder="">
+                    </div>
+
+                    <button type="submit" class="btn-primary-full">
+                        🛒 Add Product
+                    </button>
+                    <a href="{% url 'inventory:list' %}" class="btn-secondary-full">Cancel</a>
                 </form>
             </div>
+
         </div>
     </div>
 </div>
+
+<style>
+    .product-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+        background: #fff;
+        margin-bottom: 40px;
+    }
+
+    .product-card-header {
+        background: #2d7a45;
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .header-icon {
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .header-title {
+        color: #fff;
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin: 0 0 2px 0;
+        letter-spacing: 0.01em;
+    }
+
+    .header-subtitle {
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.88rem;
+        margin: 0;
+    }
+
+    .product-card-body {
+        padding: 28px 28px 24px;
+    }
+
+    .field-group {
+        margin-bottom: 20px;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        color: #444;
+        margin-bottom: 7px;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid #dde3e9;
+        border-radius: 8px;
+        font-size: 0.97rem;
+        color: #222;
+        background: #fff;
+        box-sizing: border-box;
+        transition: border-color 0.18s;
+        outline: none;
+    }
+
+    .field-input:focus {
+        border-color: #2d7a45;
+        box-shadow: 0 0 0 3px rgba(45, 122, 69, 0.10);
+    }
+
+    .field-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .select-wrapper {
+        position: relative;
+    }
+
+    .field-select {
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        padding-right: 36px;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+        color: #555;
+        pointer-events: none;
+    }
+
+    .field-file {
+        padding: 8px 14px;
+        cursor: pointer;
+    }
+
+    .btn-primary-full {
+        display: block;
+        width: 100%;
+        background: #2d7a45;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 13px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+        margin-bottom: 10px;
+        letter-spacing: 0.01em;
+        transition: background 0.18s;
+        text-align: center;
+    }
+
+    .btn-primary-full:hover {
+        background: #236138;
+    }
+
+    .btn-secondary-full {
+        display: block;
+        width: 100%;
+        background: #fff;
+        color: #333;
+        border: 1.5px solid #ccc;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        transition: border-color 0.18s, color 0.18s;
+        box-sizing: border-box;
+    }
+
+    .btn-secondary-full:hover {
+        border-color: #888;
+        color: #111;
+    }
+</style>
 {% endblock %}
