@@ -3,7 +3,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, TemplateView, DetailView
 from django.contrib import messages
 from django.db.models import Q
+from django.http import HttpResponse
 from .models import FertilizerRecommendation, CropRecommendation
+from .utils import render_to_pdf
 from farmers.models import Land
 from soil.models import SoilData
 from crops.models import Crop
@@ -357,8 +359,6 @@ class CropRecommendationListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return CropRecommendation.objects.filter(land__farmer__user=self.request.user)
-
-from .utils import render_to_pdf
 
 class DownloadSoilReportPDFView(SoilHealthReportView):
     def get(self, request, *args, **kwargs):
