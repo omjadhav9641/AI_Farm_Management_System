@@ -1,258 +1,576 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard — SmartAgri{% endblock %}
 {% block main_class %}py-0{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Dashboard-scoped tokens ───────────────────────────── */
+  :root {
+    --dash-hero-min-h: 52vh;
+    --dash-card-radius: 18px;
+    --dash-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── Hero ──────────────────────────────────────────────── */
+  .dash-hero {
+    min-height: var(--dash-hero-min-h);
+    background:
+      linear-gradient(160deg, rgba(10,60,25,0.72) 0%, rgba(0,0,0,0.55) 100%),
+      url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400&auto=format')
+      no-repeat center center / cover;
+    display: flex;
+    align-items: center;
+  }
+  .dash-hero__title {
+    font-size: clamp(1.9rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .dash-hero__sub {
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    opacity: 0.92;
+    max-width: 640px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  /* ── Stat cards ────────────────────────────────────────── */
+  .stat-card {
+    border-radius: var(--dash-card-radius);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: transform var(--dash-transition), box-shadow var(--dash-transition);
+    background: #fff;
+  }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.10) !important;
+  }
+  .stat-card__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+  .stat-card__value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+  }
+  .stat-card__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  /* ── Feature cards ─────────────────────────────────────── */
+  .feature-card {
+    border-radius: var(--dash-card-radius);
+    border: 1px solid rgba(0,0,0,0.06);
+    background: #fff;
+    transition: transform var(--dash-transition), box-shadow var(--dash-transition);
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.10) !important;
+  }
+  .feature-card__icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+  }
+
+  /* ── Action banner cards ───────────────────────────────── */
+  .action-card {
+    border-radius: var(--dash-card-radius);
+    border: none;
+    overflow: hidden;
+    position: relative;
+    transition: transform var(--dash-transition), box-shadow var(--dash-transition);
+  }
+  .action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.18) !important;
+  }
+  .action-card__bg-icon {
+    position: absolute;
+    bottom: -24px;
+    right: -24px;
+    font-size: 7rem;
+    opacity: 0.10;
+    pointer-events: none;
+    line-height: 1;
+  }
+  .action-card__badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.35em 0.85em;
+    border-radius: 50px;
+  }
+
+  /* ── Product cards ─────────────────────────────────────── */
+  .product-card {
+    border-radius: var(--dash-card-radius);
+    border: 1px solid rgba(0,0,0,0.06);
+    background: #fff;
+    overflow: hidden;
+    transition: transform var(--dash-transition), box-shadow var(--dash-transition);
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.10) !important;
+  }
+  .product-card__img {
+    height: 175px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  /* ── Onboarding / empty states ─────────────────────────── */
+  .empty-state {
+    border-radius: var(--dash-card-radius);
+    border: 2px dashed #d1fae5;
+    background: #f0fdf4;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .empty-state__icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #d1fae5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #059669;
+    margin: 0 auto 1.25rem;
+  }
+
+  /* ── Quick-action pill buttons ─────────────────────────── */
+  .qa-btn {
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    transition: all var(--dash-transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+  .qa-btn:hover {
+    transform: translateY(-2px);
+  }
+  .qa-btn-light {
+    background: #fff;
+    color: #1a7a3c;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .qa-btn-light:hover {
+    background: #f0fdf4;
+    color: #0f5c2a;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  }
+  .qa-btn-outline {
+    background: transparent;
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.65);
+  }
+  .qa-btn-outline:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: #fff;
+    color: #fff;
+  }
+
+  /* ── Section header ────────────────────────────────────── */
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .section-header__title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1e293b;
+  }
+  .section-header__link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1a7a3c;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: gap var(--dash-transition);
+  }
+  .section-header__link:hover {
+    color: #0f5c2a;
+    gap: 0.55rem;
+  }
+
+  /* ── Counter animation ─────────────────────────────────── */
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .stat-card__value { animation: countUp 0.5s ease both; }
+
+  /* ── Responsive tweaks ─────────────────────────────────── */
+  @media (max-width: 575px) {
+    .dash-hero { min-height: 60vw; }
+    .action-card { margin-bottom: 0; }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<!-- HERO SECTION -->
-<section class="hero-section text-center position-relative overflow-hidden mb-5">
-    <div class="text-white border-0 py-5 position-relative overflow-hidden d-flex align-items-center justify-content-center"
-        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400&auto=format') no-repeat center center/cover; min-height: 55vh;">
-        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(0, 0, 0, 0.4);"></div>
-        <div class="container py-4 position-relative z-1">
-            <h1 class="display-3 fw-bold mb-3 fade-in text-white" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Smart
-                Agriculture Management</h1>
-            <p class="lead mb-5 fade-in mx-auto text-white"
-                style="max-width: 700px; font-weight: 300; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
-                Monitor farms, analyze soil data, manage crops, and optimize resources with AI-driven insights.
-            </p>
-            <div class="d-flex justify-content-center gap-3 fade-in">
-                <a href="{% url 'farmers:profile' %}"
-                    class="btn btn-light text-success fw-bold px-4 py-3 shadow border-0 rounded-4">
-                    <i class="fas fa-tractor me-2"></i>My Farm
-                </a>
-                <a href="{% url 'recommendations:home' %}"
-                    class="btn btn-outline-light fw-bold px-4 py-3 rounded-4 backdrop-blur">
-                    <i class="fas fa-magic me-2"></i>Get Recommendations
-                </a>
-            </div>
-        </div>
-
-        <!-- Decorative Elements -->
-        <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden" style="opacity: 0.1;">
-            <i class="fas fa-leaf position-absolute fa-10x"
-                style="top: -50px; left: -50px; transform: rotate(45deg);"></i>
-            <i class="fas fa-seedling position-absolute fa-10x"
-                style="bottom: -50px; right: -50px; transform: rotate(-25deg);"></i>
-        </div>
+{# ═══════════════════════════════════════════════════════════ #}
+{# HERO                                                        #}
+{# ═══════════════════════════════════════════════════════════ #}
+<section class="dash-hero mb-5" aria-label="Dashboard hero">
+  <div class="container py-5 text-white">
+    <p class="text-uppercase fw-semibold mb-2" style="letter-spacing:.1em; opacity:.8; font-size:.8rem;">
+      <i class="fas fa-leaf me-1"></i> Smart Agriculture Platform
+    </p>
+    <h1 class="dash-hero__title mb-3">
+      {% if profile %}
+        Welcome back, {{ profile.user.get_full_name|default:request.user.username }} 👋
+      {% else %}
+        Smart Agriculture<br>Management
+      {% endif %}
+    </h1>
+    <p class="dash-hero__sub mb-4">
+      Monitor farms, analyse soil data, manage crops, and optimise resources with AI-driven insights.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'farmers:profile' %}" class="qa-btn qa-btn-light">
+        <i class="fas fa-tractor"></i> My Farm
+      </a>
+      <a href="{% url 'recommendations:home' %}" class="qa-btn qa-btn-outline">
+        <i class="fas fa-magic"></i> Get Recommendations
+      </a>
     </div>
+  </div>
 </section>
 
-<!-- FEATURES -->
-<section class="container mt-2">
+<div class="container">
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# ONBOARDING PROMPT — shown only when profile is missing     #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  {% if not profile %}
+  <div class="empty-state mb-5" role="status" aria-live="polite">
+    <div class="empty-state__icon">
+      <i class="fas fa-user-plus"></i>
+    </div>
+    <h4 class="fw-bold mb-2" style="color:#1e293b;">Set up your farm profile</h4>
+    <p class="text-muted mb-4" style="max-width:420px; margin:0 auto;">
+      You haven't created a farm profile yet. Add your details to unlock personalised recommendations, soil tracking, and more.
+    </p>
+    <a href="{% url 'farmers:profile' %}" class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm">
+      <i class="fas fa-plus me-2"></i>Create Farm Profile
+    </a>
+  </div>
+  {% endif %}
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# STAT CARDS                                                  #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <section class="mb-5" aria-label="Key statistics">
+    <div class="row g-3">
+
+      <div class="col-6 col-lg-3">
+        <div class="stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+          <div class="stat-card__icon bg-success bg-opacity-10 text-success">
+            <i class="fas fa-tractor"></i>
+          </div>
+          <div>
+            <div class="stat-card__value text-success js-counter">{{ active_farms }}</div>
+            <div class="stat-card__label">Active Farms</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+          <div class="stat-card__icon bg-primary bg-opacity-10 text-primary">
+            <i class="fas fa-seedling"></i>
+          </div>
+          <div>
+            <div class="stat-card__value text-primary js-counter">{{ crops_count }}</div>
+            <div class="stat-card__label">Crops in Database</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+          <div class="stat-card__icon bg-warning bg-opacity-10 text-warning">
+            <i class="fas fa-flask"></i>
+          </div>
+          <div>
+            <div class="stat-card__value text-warning js-counter">{{ soil_records }}</div>
+            <div class="stat-card__label">Soil Records</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+          <div class="stat-card__icon bg-danger bg-opacity-10 text-danger">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <div>
+            <div class="stat-card__value text-danger js-counter">{{ pending_orders }}</div>
+            <div class="stat-card__label">Pending Orders</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# FEATURE CARDS                                               #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <section class="mb-5" aria-label="Platform features">
+    <div class="section-header">
+      <h2 class="section-header__title">Platform Features</h2>
+    </div>
     <div class="row g-4 text-center">
 
-        <div class="col-md-6 col-lg-3">
-            <div class="glass-card h-100 d-flex flex-column align-items-center p-4 hover-lift">
-                <div class="mb-3 p-3 rounded-circle bg-success bg-opacity-10 text-success shadow-sm">
-                    <i class="fas fa-tractor fs-2"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Farm Management</h5>
-                <p class="text-muted small mb-3">Manage profiles and land details efficiently.</p>
-                <a href="{% url 'farmers:profile' %}"
-                    class="btn btn-outline-success btn-sm rounded-pill mt-auto w-100">View Details</a>
-            </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="feature-card shadow-sm p-4 h-100 d-flex flex-column align-items-center">
+          <div class="feature-card__icon bg-success bg-opacity-10 text-success">
+            <i class="fas fa-tractor"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Farm Management</h5>
+          <p class="text-muted small mb-4 flex-grow-1">Manage profiles and land details efficiently.</p>
+          <a href="{% url 'farmers:profile' %}" class="btn btn-outline-success btn-sm rounded-pill w-100 qa-btn" style="border-radius:50px;">
+            View Details
+          </a>
         </div>
+      </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="glass-card h-100 d-flex flex-column align-items-center p-4 hover-lift">
-                <div class="mb-3 p-3 rounded-circle bg-primary bg-opacity-10 text-primary shadow-sm">
-                    <i class="fas fa-flask fs-2"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Soil Analytics</h5>
-                <p class="text-muted small mb-3">Track nutrients and soil health records.</p>
-                <a href="{% url 'soil:list' %}" class="btn btn-outline-primary btn-sm rounded-pill mt-auto w-100">View
-                    Analysis</a>
-            </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="feature-card shadow-sm p-4 h-100 d-flex flex-column align-items-center">
+          <div class="feature-card__icon bg-primary bg-opacity-10 text-primary">
+            <i class="fas fa-flask"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Soil Analytics</h5>
+          <p class="text-muted small mb-4 flex-grow-1">Track nutrients and soil health records.</p>
+          <a href="{% url 'soil:list' %}" class="btn btn-outline-primary btn-sm rounded-pill w-100 qa-btn" style="border-radius:50px;">
+            View Analysis
+          </a>
         </div>
+      </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="glass-card h-100 d-flex flex-column align-items-center p-4 hover-lift">
-                <div class="mb-3 p-3 rounded-circle bg-warning bg-opacity-10 text-warning shadow-sm">
-                    <i class="fas fa-wheat fs-2"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Crops</h5>
-                <p class="text-muted small mb-3">Explore catalog and plan seasons.</p>
-                <a href="{% url 'crops:list' %}" class="btn btn-outline-warning btn-sm rounded-pill mt-auto w-100">View
-                    Crops</a>
-            </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="feature-card shadow-sm p-4 h-100 d-flex flex-column align-items-center">
+          <div class="feature-card__icon bg-warning bg-opacity-10 text-warning">
+            <i class="fas fa-wheat"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Crops</h5>
+          <p class="text-muted small mb-4 flex-grow-1">Explore the crop catalog and plan seasons.</p>
+          <a href="{% url 'crops:list' %}" class="btn btn-outline-warning btn-sm rounded-pill w-100 qa-btn" style="border-radius:50px;">
+            View Crops
+          </a>
         </div>
+      </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="glass-card h-100 d-flex flex-column align-items-center p-4 hover-lift">
-                <div class="mb-3 p-3 rounded-circle bg-info bg-opacity-10 text-info shadow-sm">
-                    <i class="fas fa-boxes fs-2"></i>
-                </div>
-                <h5 class="fw-bold mb-2">Inventory</h5>
-                <p class="text-muted small mb-3">Manage seeds, fertilizers, and stocks.</p>
-                <a href="{% url 'inventory:list' %}"
-                    class="btn btn-outline-info btn-sm rounded-pill mt-auto w-100">Manage Stock</a>
-            </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="feature-card shadow-sm p-4 h-100 d-flex flex-column align-items-center">
+          <div class="feature-card__icon bg-info bg-opacity-10 text-info">
+            <i class="fas fa-boxes"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Inventory</h5>
+          <p class="text-muted small mb-4 flex-grow-1">Manage seeds, fertilizers, and stocks.</p>
+          <a href="{% url 'inventory:list' %}" class="btn btn-outline-info btn-sm rounded-pill w-100 qa-btn" style="border-radius:50px;">
+            Manage Stock
+          </a>
         </div>
+      </div>
 
     </div>
-</section>
+  </section>
 
-<!-- STATS -->
-<section class="container my-5">
-    <div class="glass-card bg-white border-0 p-5">
-        <div class="row g-4 mb-5">
-  <div class="col-6 col-md-3">
-    <div class="stat-card card border-0 shadow-sm rounded-4 text-center p-4 h-100">
-      <i class="fas fa-tractor fa-2x text-success mb-2"></i>
-      <div class="display-6 fw-bold text-success">{{ active_farms }}</div>
-      <small class="text-muted text-uppercase fw-semibold">Active Farms</small>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="stat-card card border-0 shadow-sm rounded-4 text-center p-4 h-100">
-      <i class="fas fa-seedling fa-2x text-primary mb-2"></i>
-      <div class="display-6 fw-bold text-primary">{{ crops_count }}</div>
-      <small class="text-muted text-uppercase fw-semibold">Crops in Database</small>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="stat-card card border-0 shadow-sm rounded-4 text-center p-4 h-100">
-      <i class="fas fa-flask fa-2x text-warning mb-2"></i>
-      <div class="display-6 fw-bold text-warning">{{ soil_records }}</div>
-      <small class="text-muted text-uppercase fw-semibold">Soil Records</small>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="stat-card card border-0 shadow-sm rounded-4 text-center p-4 h-100">
-      <i class="fas fa-shopping-cart fa-2x text-danger mb-2"></i>
-      <div class="display-6 fw-bold text-danger">{{ pending_orders }}</div>
-      <small class="text-muted text-uppercase fw-semibold">Pending Orders</small>
-    </div>
-  </div>
-</div>
-
-<style>
-.stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.10) !important; }
-</style>
-    </div>
-</section>
-
-<!-- ACTIONS -->
-<section class="container mb-5">
-    <div class="row g-4">
-        <div class="col-md-6">
-            <div class="glass-card p-4 bg-gradient-success text-white border-0 h-100 position-relative overflow-hidden"
-                style="background: linear-gradient(135deg, #2E7D32, #66BB6A);">
-                <div class="position-relative z-1">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold m-0 text-white"><i class="fas fa-brain me-2"></i>Smart Recommendations</h4>
-                        <span class="badge bg-white text-success rounded-pill px-3 py-2">AI Powered</span>
-                    </div>
-                    <p class="text-white-50 mb-4" style="font-size: 1.1rem;">Get personalized crop and fertilizer
-                        suggestions based on your soil data.</p>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a href="{% url 'recommendations:fertilizer_list' %}"
-                            class="btn btn-light rounded-pill px-4 py-2 fw-bold shadow-sm">Fertilizers</a>
-                        <a href="{% url 'recommendations:crop_list' %}"
-                            class="btn btn-outline-light rounded-pill px-4 py-2 hover-white">Crops</a>
-                    </div>
-                </div>
-                <i class="fas fa-seedling position-absolute text-white"
-                    style="bottom: -20px; right: -20px; font-size: 8rem; opacity: 0.1;"></i>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="glass-card p-4 bg-info text-white border-0 h-100 position-relative overflow-hidden"
-                style="background: linear-gradient(135deg, #0288D1, #26C6DA);">
-                <div class="position-relative z-1">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold m-0 text-white"><i class="fas fa-shopping-cart me-2"></i>Order Management
-                        </h4>
-                        <span class="badge bg-white text-info rounded-pill px-3 py-2">Active</span>
-                    </div>
-                    <p class="text-white-50 mb-4" style="font-size: 1.1rem;">Track progress of your agricultural orders
-                        and supplies efficiently.</p>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a href="{% url 'orders:list' %}"
-                            class="btn btn-info rounded-pill px-4 py-2 fw-bold text-white shadow-sm">My Orders</a>
-                        <a href="{% url 'orders:create' %}"
-                            class="btn btn-outline-light rounded-pill px-4 py-2 hover-white">New Order</a>
-                    </div>
-                </div>
-                <i class="fas fa-truck position-absolute text-white"
-                    style="bottom: -20px; right: -20px; font-size: 8rem; opacity: 0.1;"></i>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- FEATURED PRODUCTS -->
-<section class="container mb-5">
-    <div class="d-flex justify-content-between align-items-end mb-4">
-        <h3 class="fw-bold m-0">Featured Products</h3>
-        <a href="{% url 'inventory:list' %}" class="text-success text-decoration-none fw-semibold">View All <i class="fas fa-arrow-right small ms-1"></i></a>
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# QUICK ACTION BANNERS                                        #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <section class="mb-5" aria-label="Quick actions">
+    <div class="section-header">
+      <h2 class="section-header__title">Quick Actions</h2>
     </div>
     <div class="row g-4">
-        {% for product in featured_products %}
-        <div class="col-md-3 col-sm-6">
-            <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
-                <img src="{{ product.display_image }}" class="card-img-top" alt="{{ product.name }}" style="height: 180px; object-fit: cover;">
-                <div class="card-body">
-                    <span class="badge bg-light text-dark mb-2 border">{{ product.get_product_type_display }}</span>
-                    <h5 class="card-title fw-bold text-truncate" title="{{ product.name }}">{{ product.name }}</h5>
-                    <p class="text-success fw-bold mb-0">₹{{ product.price }} / {{ product.unit }}</p>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center text-muted py-5">
-            <i class="fas fa-box-open fa-3x mb-3 text-secondary" style="opacity: 0.5;"></i>
-            <p>No products available right now.</p>
-        </div>
-        {% endfor %}
-    </div>
-</section>
 
-<!-- FOOTER -->
-<footer class="text-center py-4 mt-auto text-muted">
-    <div class="container">
-        <p class="mb-1 fw-bold text-success">© 2026 Smart Agriculture Management System</p>
-        <p class="small text-secondary">Built with Django • MySQL • Machine Learning</p>
+      {# — Recommendations banner — #}
+      <div class="col-md-6">
+        <div class="action-card shadow-md h-100 p-4"
+             style="background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #43a047 100%);">
+          <div class="position-relative" style="z-index:1;">
+            <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+              <h4 class="fw-bold m-0 text-white fs-5">
+                <i class="fas fa-brain me-2" aria-hidden="true"></i>Smart Recommendations
+              </h4>
+              <span class="action-card__badge bg-white text-success">AI Powered</span>
+            </div>
+            <p class="mb-4 text-white" style="opacity:.88; font-size:.95rem; line-height:1.6;">
+              Get personalised crop and fertilizer suggestions based on your soil data.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'recommendations:fertilizer_list' %}" class="qa-btn qa-btn-light">
+                <i class="fas fa-vial"></i> Fertilizers
+              </a>
+              <a href="{% url 'recommendations:crop_list' %}" class="qa-btn qa-btn-outline">
+                <i class="fas fa-seedling"></i> Crops
+              </a>
+            </div>
+          </div>
+          <i class="fas fa-seedling action-card__bg-icon text-white" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      {# — Orders banner — #}
+      <div class="col-md-6">
+        <div class="action-card shadow-md h-100 p-4"
+             style="background: linear-gradient(135deg, #01579b 0%, #0277bd 50%, #0288d1 100%);">
+          <div class="position-relative" style="z-index:1;">
+            <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+              <h4 class="fw-bold m-0 text-white fs-5">
+                <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>Order Management
+              </h4>
+              {% if pending_orders > 0 %}
+              <span class="action-card__badge bg-warning text-dark">
+                {{ pending_orders }} Pending
+              </span>
+              {% else %}
+              <span class="action-card__badge bg-white text-primary">Active</span>
+              {% endif %}
+            </div>
+            <p class="mb-4 text-white" style="opacity:.88; font-size:.95rem; line-height:1.6;">
+              Track progress of your agricultural orders and supplies efficiently.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'orders:list' %}" class="qa-btn qa-btn-light">
+                <i class="fas fa-clipboard-list"></i> My Orders
+              </a>
+              <a href="{% url 'orders:create' %}" class="qa-btn qa-btn-outline">
+                <i class="fas fa-plus"></i> New Order
+              </a>
+            </div>
+          </div>
+          <i class="fas fa-truck action-card__bg-icon text-white" aria-hidden="true"></i>
+        </div>
+      </div>
+
     </div>
+  </section>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# FEATURED PRODUCTS                                           #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <section class="mb-5" aria-label="Featured products">
+    <div class="section-header">
+      <h2 class="section-header__title">Featured Products</h2>
+      <a href="{% url 'inventory:list' %}" class="section-header__link">
+        View All <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    {% if featured_products %}
+    <div class="row g-4">
+      {% for product in featured_products %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="product-card shadow-sm h-100">
+          <img src="{{ product.display_image }}"
+               class="product-card__img"
+               alt="{{ product.name }}"
+               loading="lazy">
+          <div class="p-3">
+            <span class="badge bg-light text-dark border mb-2" style="font-size:.72rem;">
+              {{ product.get_product_type_display }}
+            </span>
+            <h6 class="fw-bold text-truncate mb-1" title="{{ product.name }}">{{ product.name }}</h6>
+            <p class="text-success fw-bold mb-2">₹{{ product.price }} / {{ product.unit }}</p>
+            <a href="{% url 'inventory:list' %}"
+               class="btn btn-outline-success btn-sm rounded-pill w-100"
+               style="font-size:.8rem; font-weight:600;">
+              View Details
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    {# Empty state for products #}
+    <div class="empty-state">
+      <div class="empty-state__icon">
+        <i class="fas fa-box-open"></i>
+      </div>
+      <h5 class="fw-bold mb-2" style="color:#1e293b;">No products listed yet</h5>
+      <p class="text-muted mb-0" style="max-width:360px; margin:0 auto;">
+        Products will appear here once they are added to the inventory.
+      </p>
+    </div>
+    {% endif %}
+
+  </section>
+
+</div>{# /container #}
+
+{# ═══════════════════════════════════════════════════════════ #}
+{# FOOTER                                                      #}
+{# ═══════════════════════════════════════════════════════════ #}
+<footer class="text-center py-4 mt-2" style="border-top:1px solid #e5e7eb;">
+  <div class="container">
+    <p class="mb-1 fw-bold text-success" style="font-size:.9rem;">
+      © 2026 Smart Agriculture Management System
+    </p>
+    <p class="text-muted mb-0" style="font-size:.78rem;">
+      Built with Django &bull; MySQL &bull; Machine Learning
+    </p>
+  </div>
 </footer>
 
-<style>
-    .hover-lift {
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+{% endblock %}
 
-    .hover-lift:hover {
-        transform: translateY(-8px);
-    }
-
-    .hover-white:hover {
-        background-color: white;
-        color: var(--text-primary) !important;
-    }
-
-    @media (min-width: 768px) {
-        .border-end-md {
-            border-right: 1px solid rgba(0, 0, 0, 0.1);
-        }
-    }
-</style>
-
+{% block extra_js %}
 <script>
-document.querySelectorAll('.display-6').forEach(el => {
-  const target = parseInt(el.textContent) || 0;
-  let current = 0;
-  const step = Math.max(1, Math.floor(target / 30));
-  const timer = setInterval(() => {
-    current = Math.min(current + step, target);
-    el.textContent = current;
-    if (current >= target) clearInterval(timer);
-  }, 40);
-});
+  // Animated counter for stat cards
+  document.querySelectorAll('.js-counter').forEach(el => {
+    const target = parseInt(el.textContent, 10) || 0;
+    if (target === 0) return; // skip zero — no animation needed
+    let current = 0;
+    const duration = 600; // ms
+    const steps = 30;
+    const increment = Math.ceil(target / steps);
+    const interval = Math.floor(duration / steps);
+    const timer = setInterval(() => {
+      current = Math.min(current + increment, target);
+      el.textContent = current;
+      if (current >= target) clearInterval(timer);
+    }, interval);
+  });
 </script>
-
 {% endblock %}

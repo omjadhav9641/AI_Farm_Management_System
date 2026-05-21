@@ -1,103 +1,253 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}Admin Dashboard — SmartAgri{% endblock %}
+
+{% block extra_head %}
+<style>
+  .admin-stat-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+    background: #fff;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .admin-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.10) !important;
+  }
+  .admin-stat-card__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .admin-stat-card__value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+  }
+  .admin-stat-card__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+  .admin-panel-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .admin-panel-card .card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    border-radius: 16px 16px 0 0 !important;
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1e293b;
+  }
+  .low-stock-item {
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+  .low-stock-item:last-child { border-bottom: none; }
+  .empty-state-sm {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #6b7280;
+  }
+  .empty-state-sm i { font-size: 2.5rem; opacity: 0.35; margin-bottom: .75rem; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Admin Dashboard</h1>
-    <div class="row">
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Farmers</h5>
-                    <p class="card-text">{{ farmer_count }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Orders</h5>
-                    <p class="card-text">{{ order_count }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Total Sales</h5>
-                    <p class="card-text">₹{{ total_sales }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Low Stock</h5>
-                    <p class="card-text">{{ low_stock_products.count }}</p>
-                </div>
-            </div>
-        </div>
+<div class="container py-4">
+
+  {# ── Page header ── #}
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="fw-bold mb-1" style="font-size:1.75rem; color:#1e293b;">
+        <i class="fas fa-shield-alt text-success me-2" aria-hidden="true"></i>Admin Dashboard
+      </h1>
+      <p class="text-muted mb-0" style="font-size:.875rem;">
+        Platform-wide overview and management tools.
+      </p>
     </div>
-    <div class="row mt-5">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5>Sales Overview</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="salesChart" width="400" height="200"></canvas>
-                </div>
-            </div>
+    <a href="{% url 'custom_admin:dashboard' %}" class="btn btn-success rounded-pill px-4 fw-semibold shadow-sm">
+      <i class="fas fa-cog me-2"></i>Full Admin Panel
+    </a>
+  </div>
+
+  {# ── Stat cards ── #}
+  <div class="row g-3 mb-5">
+
+    <div class="col-6 col-lg-3">
+      <div class="admin-stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+        <div class="admin-stat-card__icon bg-success bg-opacity-10 text-success">
+          <i class="fas fa-users"></i>
         </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5>Low Stock Products</h5>
-                </div>
-                <div class="card-body">
-                    {% if low_stock_products %}
-                    <ul class="list-group">
-                        {% for product in low_stock_products %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ product.name }}
-                            <span class="badge bg-warning rounded-pill">{{ product.stock_quantity }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% else %}
-                    <p>All products are well stocked!</p>
-                    {% endif %}
-                </div>
-            </div>
+        <div>
+          <div class="admin-stat-card__value text-success">{{ farmer_count|default:"0" }}</div>
+          <div class="admin-stat-card__label">Farmers</div>
         </div>
+      </div>
     </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="admin-stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+        <div class="admin-stat-card__icon bg-primary bg-opacity-10 text-primary">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div>
+          <div class="admin-stat-card__value text-primary">{{ order_count|default:"0" }}</div>
+          <div class="admin-stat-card__label">Total Orders</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="admin-stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+        <div class="admin-stat-card__icon bg-warning bg-opacity-10 text-warning">
+          <i class="fas fa-rupee-sign"></i>
+        </div>
+        <div>
+          <div class="admin-stat-card__value text-warning">₹{{ total_sales|default:"0" }}</div>
+          <div class="admin-stat-card__label">Total Sales</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="admin-stat-card shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+        <div class="admin-stat-card__icon bg-danger bg-opacity-10 text-danger">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div>
+          <div class="admin-stat-card__value text-danger">
+            {% if low_stock_products %}{{ low_stock_products.count }}{% else %}0{% endif %}
+          </div>
+          <div class="admin-stat-card__label">Low Stock</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Charts + Low stock ── #}
+  <div class="row g-4">
+
+    {# Sales chart #}
+    <div class="col-lg-7">
+      <div class="admin-panel-card h-100">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="fas fa-chart-bar text-success" aria-hidden="true"></i>
+          Sales Overview
+        </div>
+        <div class="p-4">
+          <canvas id="salesChart" height="220" role="img" aria-label="Sales overview bar chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    {# Low stock list #}
+    <div class="col-lg-5">
+      <div class="admin-panel-card h-100">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="fas fa-exclamation-circle text-danger" aria-hidden="true"></i>
+          Low Stock Products
+        </div>
+        <div class="p-3">
+          {% if low_stock_products %}
+          <ul class="list-unstyled mb-0">
+            {% for product in low_stock_products %}
+            <li class="low-stock-item d-flex align-items-center justify-content-between">
+              <span class="fw-medium text-truncate me-2" style="max-width:200px;" title="{{ product.name }}">
+                {{ product.name }}
+              </span>
+              <span class="badge rounded-pill"
+                    style="background:#fef3c7; color:#92400e; font-size:.75rem; padding:.35em .75em;">
+                {{ product.stock_quantity }} left
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="empty-state-sm">
+            <div><i class="fas fa-check-circle text-success d-block"></i></div>
+            <p class="mb-0 fw-semibold" style="color:#1e293b;">All products well stocked</p>
+            <p class="small mb-0">No items below reorder level.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
 </div>
+{% endblock %}
 
 {% block extra_js %}
 <script>
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    const salesChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['Farmers', 'Orders', 'Sales'],
-            datasets: [{
-                label: 'Metrics',
-                data: [{{ farmer_count }}, {{ order_count }}, {{ total_sales }}],
-    backgroundColor: ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 205, 86, 0.2)'],
-        borderColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 205, 86, 1)'],
-            borderWidth: 1
-            }]
-        },
-
+  const ctx = document.getElementById('salesChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Farmers', 'Orders', 'Sales (₹)'],
+      datasets: [{
+        label: 'Platform Metrics',
+        data: [
+          {{ farmer_count|default:0 }},
+          {{ order_count|default:0 }},
+          {{ total_sales|default:0 }}
+        ],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.2)',
+          'rgba(59, 130, 246, 0.2)',
+          'rgba(245, 158, 11, 0.2)'
+        ],
+        borderColor: [
+          'rgba(16, 185, 129, 1)',
+          'rgba(59, 130, 246, 1)',
+          'rgba(245, 158, 11, 1)'
+        ],
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
     options: {
-        scales: {
-            y: {
-                beginAtZero: true
-            }
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e293b',
+          titleFont: { family: 'Outfit', weight: '600' },
+          bodyFont: { family: 'Inter' },
+          cornerRadius: 8,
+          padding: 10,
         }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { font: { family: 'Inter', size: 12 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Inter', size: 12 } }
+        }
+      }
     }
-    });
+  });
 </script>
-{% endblock %}
 {% endblock %}
