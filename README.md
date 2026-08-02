@@ -1,13 +1,14 @@
 <div align="center">
-  <img src="https://img.icons8.com/color/150/000000/tractor.png" alt="Tractor Logo" />
-  <h1>🌾 AI Farm Management System</h1>
-  <p><strong>A comprehensive, intelligent platform for modern agriculture.</strong></p>
+  <img src="https://img.icons8.com/color/150/000000/tractor.png" alt="SmartAgri Logo" />
+  <h1>🌾 SmartAgri</h1>
+  <p><strong>A comprehensive, intelligent AI-powered platform for modern agriculture.</strong></p>
   
   <p>
     <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
     <img src="https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
     <img src="https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap" />
     <img src="https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+    <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   </p>
 </div>
 
@@ -15,7 +16,7 @@
 
 ## 📖 Overview
 
-The **AI Farm Management System** is a robust, full-stack web application designed to empower farmers with data-driven insights and modern management tools. From inventory and soil tracking to intelligent crop recommendations, this platform bridges the gap between traditional farming and modern technology.
+**SmartAgri** is a robust, full-stack web application designed to empower farmers with data-driven insights and modern management tools. From inventory and soil tracking to intelligent crop recommendations, **SmartAgri** bridges the gap between traditional farming and modern technology.
 
 ## ✨ Key Features
 
@@ -23,7 +24,7 @@ The **AI Farm Management System** is a robust, full-stack web application design
 - **🌱 Soil & Crop Management**: Keep detailed records of soil tests, land parcels, and crop yields.
 - **📦 Inventory & Orders**: Full e-commerce capability to manage agricultural supplies, tools, and seeds.
 - **🧑‍🌾 Farmer Profiles**: Dedicated profiles for farmers to track their specific lands and resources.
-- **🏛️ Government Resources**: Integrated portal to access local government schemes and help.
+- **🏛️ Government Resources**: Integrated portal to access local government schemes and agricultural assistance.
 - **📊 Custom Admin Dashboard**: A powerful, centralized dashboard for administrators to oversee operations, inventory, and user activity.
 - **📄 PDF Reports**: Automatically generate and download detailed soil reports and receipts (powered by `xhtml2pdf` and `reportlab`).
 
@@ -34,7 +35,7 @@ The **AI Farm Management System** is a robust, full-stack web application design
 ### Backend
 - **Framework**: Django 4.2+
 - **Language**: Python 3
-- **Database**: SQLite (Default) / PostgreSQL ready
+- **Database**: SQLite / MySQL (Auto-detect & fallback)
 
 ### Frontend
 - **Framework**: Bootstrap 5
@@ -49,8 +50,8 @@ Follow these steps to set up the project locally on your machine.
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/omjadhav9641/AI_Farm_Management_System.git
-cd AI_Farm_Management_System
+git clone https://github.com/omjadhav9641/SmartAgri.git
+cd SmartAgri
 ```
 
 ### 2. Create a Virtual Environment
@@ -83,14 +84,14 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open your browser and navigate to `http://127.0.0.1:8000/` to see the application running. Access the admin panel at `http://127.0.0.1:8000/admin/`.
+Open your browser and navigate to `http://127.0.0.1:8000/` to see **SmartAgri** running. Access the custom admin panel at `http://127.0.0.1:8000/custom-admin/` or standard admin at `http://127.0.0.1:8000/admin/`.
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-AI_Farm_Management_System/
+SmartAgri/
 │
 ├── accounts/          # User authentication and roles
 ├── crops/             # Crop catalog and tracking
@@ -102,7 +103,7 @@ AI_Farm_Management_System/
 ├── recommendations/   # AI-powered crop & fertilizer suggestions
 ├── soil/              # Soil health tracking and reports
 ├── templates/         # Global HTML templates
-└── farm_management/   # Main project configuration
+└── farm_management/   # Main project configuration & settings
 ```
 
 ---
@@ -115,5 +116,5 @@ This project is open-source and available under the [MIT License](LICENSE).
 
 <br/>
 <div align="center">
-  <sub>Built with ❤️ for better agriculture.</sub>
+  <sub>Built with ❤️ for better agriculture with <strong>SmartAgri</strong>.</sub>
 </div>
